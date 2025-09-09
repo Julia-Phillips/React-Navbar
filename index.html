@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern React Navbar with Footer</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 70px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .navbar-brand i {
+            margin-right: 10px;
+            font-size: 28px;
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            padding: 0 15px;
+            height: 70px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: white;
+            min-width: 200px;
+            padding: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            list-style: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            display: block;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+            padding-left: 25px;
+        }
+
+        .nav-item:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            height: 3px;
+            width: 100%;
+            background-color: white;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu {
+            display: none;
+            background-color: white;
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-nav {
+            list-style: none;
+        }
+
+        .mobile-item {
+            border-bottom: 1px solid #eee;
+        }
+
+        .mobile-link {
+            display: block;
+            padding: 15px 20px;
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .mobile-link:hover {
+            background-color: #f8f9fa;
+            padding-left: 25px;
+        }
+
+        .mobile-dropdown {
+            background-color: #f8f9fa;
+            padding-left: 20px;
+            display: none;
+        }
+
+        .mobile-dropdown-item {
+            display: block;
+            padding: 12px 20px;
+            color: #555;
+            text-decoration: none;
+            border-bottom: 1px solid #eee;
+        }
+
+        .mobile-dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .mobile-dropdown-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mobile-dropdown-toggle i {
+            transition: transform 0.3s ease;
+        }
+
+        .content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .active-nav {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        @media (max-width: 992px) {
+            .navbar-nav {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .mobile-menu.active {
+                display: block;
+            }
+
+            .mobile-dropdown.active {
+                display: block;
+            }
+
+            .mobile-dropdown-toggle.active i {
+                transform: rotate(180deg);
+            }
+        }
+
+        .page-content {
+            padding: 20px;
+        }
+
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .feature {
+            flex: 1;
+            min-width: 250px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .feature i {
+            font-size: 2.5rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+
+        .instructions {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+
+        .instructions h3 {
+            color: #2575fc;
+            margin-bottom: 15px;
+        }
+
+        code {
+            background: #2c3e50;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        /* Footer Styles */
+        footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 40px 0 20px;
+            border-radius: 12px;
+            margin-top: auto;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-section p {
+            color: white;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 50px;
+            height: 3px;
+            background: #3498db;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #ddd;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .footer-links i {
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        .footer-contact p {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+
+        .footer-contact i {
+            margin-right: 15px;
+            font-size: 1.2rem;
+            color: #3498db;
+            width: 20px;
+            text-align: center;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .footer-social a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-social a:hover {
+            background: #3498db;
+            transform: translateY(-3px);
+        }
+        .footer-newsletter p {
+
+            color: white;
+        }
+        .footer-newsletter input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .footer-newsletter input::placeholder {
+            color: #ddd;
+        }
+
+        .footer-newsletter button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .footer-newsletter button:hover {
+            background: #2980b9;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 0 0;
+            margin-top: 40px;
+            border-top: 1px solid rgb(255, 255, 255);
+            color: #ddd;
+            font-size: 0.9rem;
+        }
+        .footer-bottom p {
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .footer-container {
+                gap: 30px;
+            }
+
+            .footer-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+    const { useState } = React;
+
+    // Footer Component
+    const Footer = () => {
+        return (
+            <footer>
+                <div className="footer-container">
+                    <div className="footer-section">
+                        <h3>ReactNav</h3>
+                        <p>Creating beautiful, responsive navigation solutions for modern web applications.</p>
+                        <div className="footer-social">
+                            <a href="#"><i className="fab fa-facebook-f"></i></a>
+                            <a href="#"><i className="fab fa-twitter"></i></a>
+                            <a href="#"><i className="fab fa-instagram"></i></a>
+                            <a href="#"><i className="fab fa-linkedin-in"></i></a>
+                            <a href="#"><i className="fab fa-github"></i></a>
+                        </div>
+                    </div>
+
+
+
+                    <div className="footer-section">
+                        <h3>Contact Info</h3>
+                        <div className="footer-contact">
+                            <p><i className="fas fa-map-marker-alt"></i> 123 Street</p>
+                            <p><i className="fas fa-phone"></i> +63 99999999999</p>
+                            <p><i className="fas fa-envelope"></i> info@reactnav.com</p>
+                            <p><i className="fas fa-clock"></i> Mon-Fri: 9AM - 5PM</p>
+                        </div>
+                    </div>
+
+                    <div className="footer-section">
+                        <h3>Newsletter</h3>
+                        <div className="footer-newsletter">
+                            <p>Subscribe to our newsletter for updates and offers.</p>
+                            <input type="email" placeholder="Enter your email" />
+                            <button>Subscribe</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="footer-bottom">
+                    <p>&copy; 2023 ReactNav. All rights reserved. | Designed with <i className="fas fa-heart" style={{color: '#e74c3c'}}></i></p>
+                </div>
+            </footer>
+        );
+    };
+
+    // Navbar Component
+    const Navbar = () => {
+        const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+        const [activeDropdown, setActiveDropdown] = useState(null);
+        const [activePage, setActivePage] = useState('home');
+
+        const toggleMobileMenu = () => {
+            setMobileMenuOpen(!mobileMenuOpen);
+        };
+
+        const toggleDropdown = (index) => {
+            if (activeDropdown === index) {
+                setActiveDropdown(null);
+            } else {
+                setActiveDropdown(index);
+            }
+        };
+
+        const navItems = [
+            {
+                text: "Home",
+                icon: "fas fa-home",
+                page: "home"
+            },
+            {
+                text: "About",
+                icon: "fas fa-info-circle",
+                page: "about"
+            },
+            {
+                text: "Services",
+                icon: "fas fa-cog",
+                page: "services",
+                dropdown: [
+                    { text: "Web Development", page: "web-dev" },
+                    { text: "App Development", page: "app-dev" },
+                    { text: "UI/UX Design", page: "ui-ux" }
+                ]
+            },
+            {
+                text: "Portfolio",
+                icon: "fas fa-briefcase",
+                page: "portfolio"
+            },
+            {
+                text: "Contact",
+                icon: "fas fa-envelope",
+                page: "contact"
+            }
+        ];
+
+        const handleNavigation = (page) => {
+            setActivePage(page);
+            setMobileMenuOpen(false);
+            setActiveDropdown(null);
+        };
+
+        const renderContent = () => {
+            switch(activePage) {
+                case 'home':
+                    return (
+                        <div className="page-content">
+                            <h1>Welcome to Our Website</h1>
+                            <p>This is a fully responsive React navbar with navigation between different pages. Select a menu item to view different content sections.</p>
+
+                            <div className="features">
+                                <div className="feature">
+                                    <i className="fas fa-mobile-alt"></i>
+                                    <h3>Responsive Design</h3>
+                                    <p>Works perfectly on all device sizes</p>
+                                </div>
+                                <div className="feature">
+                                    <i className="fas fa-bolt"></i>
+                                    <h3>Fast & Lightweight</h3>
+                                    <p>Optimized for performance</p>
+                                </div>
+                                <div className="feature">
+                                    <i className="fas fa-code"></i>
+                                    <h3>Clean Code</h3>
+                                    <p>Well structured and documented</p>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                case 'about':
+                    return (
+                        <div className="page-content">
+                            <h1>About Us</h1>
+                            <p>We are a creative team passionate about building beautiful and functional web experiences.</p>
+                            <p>Our expertise ranges from UI/UX design to full-stack development, delivering solutions that help businesses grow.</p>
+                        </div>
+                    );
+                case 'services':
+                case 'web-dev':
+                case 'app-dev':
+                case 'ui-ux':
+                    return (
+                        <div className="page-content">
+                            <h1>Our Services</h1>
+                            <p>We offer a wide range of services to help your business succeed in the digital world.</p>
+                            <ul>
+                                <li>Web Development</li>
+                                <li>App Development</li>
+                                <li>UI/UX Design</li>
+                                <li>Consulting</li>
+                            </ul>
+                        </div>
+                    );
+                case 'portfolio':
+                    return (
+                        <div className="page-content">
+                            <h1>Our Portfolio</h1>
+                            <p>Check out some of our recent projects and client work.</p>
+                            <p>We've helped businesses of all sizes achieve their digital goals.</p>
+                        </div>
+                    );
+                case 'contact':
+                    return (
+                        <div className="page-content">
+                            <h1>Contact Us</h1>
+                            <p>Have a project in mind? Want to learn more about our services?</p>
+                            <p>Get in touch with us today for a free consultation.</p>
+                        </div>
+                    );
+                default:
+                    return (
+                        <div className="page-content">
+                            <h1>Welcome to Our Website</h1>
+                            <p>Select a menu item to view different content sections.</p>
+                        </div>
+                    );
+            }
+        };
+
+        return (
+            <div className="container">
+                <header>
+                    <nav className="navbar">
+                        <a href="#" className="navbar-brand" onClick={(e) => { e.preventDefault(); handleNavigation('home'); }}>
+                            <i className="fas fa-rocket"></i>
+                            ReactNav
+                        </a>
+
+                        <ul className="navbar-nav">
+                            {navItems.map((item, index) => (
+                                <li key={index} className="nav-item">
+                                    <a
+                                        href="#"
+                                        className={`nav-link ${activePage === item.page ? 'active-nav' : ''}`}
+                                        onClick={(e) => { e.preventDefault(); handleNavigation(item.page); }}
+                                    >
+                                        <i className={item.icon}></i>
+                                        {item.text}
+                                        {item.dropdown && <i className="fas fa-chevron-down" style={{marginLeft: "5px", fontSize: "12px"}}></i>}
+                                    </a>
+                                    {item.dropdown && (
+                                        <ul className="dropdown-menu">
+                                            {item.dropdown.map((dropdownItem, dropdownIndex) => (
+                                                <li key={dropdownIndex}>
+                                                    <a
+                                                        href="#"
+                                                        className="dropdown-item"
+                                                        onClick={(e) => { e.preventDefault(); handleNavigation(dropdownItem.page); }}
+                                                    >
+                                                        {dropdownItem.text}
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className={`hamburger ${mobileMenuOpen ? 'active' : ''}`} onClick={toggleMobileMenu}>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </nav>
+
+                    <div className={`mobile-menu ${mobileMenuOpen ? 'active' : ''}`}>
+                        <ul className="mobile-nav">
+                            {navItems.map((item, index) => (
+                                <li key={index} className="mobile-item">
+                                    {item.dropdown ? (
+                                        <>
+                                            <a
+                                                href="#"
+                                                className={`mobile-link mobile-dropdown-toggle ${activeDropdown === index ? 'active' : ''}`}
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    toggleDropdown(index);
+                                                }}
+                                            >
+                                                <div>
+                                                    <i className={item.icon} style={{marginRight: "10px"}}></i>
+                                                    {item.text}
+                                                </div>
+                                                <i className="fas fa-chevron-down"></i>
+                                            </a>
+                                            <div className={`mobile-dropdown ${activeDropdown === index ? 'active' : ''}`}>
+                                                {item.dropdown.map((dropdownItem, dropdownIndex) => (
+                                                    <a
+                                                        key={dropdownIndex}
+                                                        href="#"
+                                                        className="mobile-dropdown-item"
+                                                        onClick={(e) => { e.preventDefault(); handleNavigation(dropdownItem.page); }}
+                                                    >
+                                                        {dropdownItem.text}
+                                                    </a>
+                                                ))}
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <a
+                                            href="#"
+                                            className="mobile-link"
+                                            onClick={(e) => { e.preventDefault(); handleNavigation(item.page); }}
+                                        >
+                                            <i className={item.icon} style={{marginRight: "10px"}}></i>
+                                            {item.text}
+                                        </a>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </header>
+
+                <div className="content">
+                    {renderContent()}
+
+
+                </div>
+
+                <Footer />
+            </div>
+        );
+    };
+
+    const App = () => {
+        return (
+            <div>
+                <Navbar />
+            </div>
+        );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
